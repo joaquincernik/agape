@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "skills": {
+    "adaptive-metrics": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-cloud/adaptive-metrics/SKILL.md",
+      "computedHash": "a58228239c5958fd2d798ffaad28567bcf47ebb0d96c26f63183c7cb405fdb8d"
+    },
+    "admin": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-cloud/admin/SKILL.md",
+      "computedHash": "82b88ef933c803b9f4876d9784fedf8196084a01a87998b00da0bbdb555913c0"
+    },
+    "admission-control": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-app-sdk/admission-control/SKILL.md",
+      "computedHash": "da7b7ac470f741a60a37d105fd45d420afc7688b1634968daf1c58ccebc52c6e"
+    },
+    "alerting-irm": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-core/alerting-irm/SKILL.md",
+      "computedHash": "c1d7a3a007a7d31080877c0e764f6364cd8c30633cd5303958eb223d81628cff"
+    },
+    "alloy": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-core/alloy/SKILL.md",
+      "computedHash": "78df273fe36b1ebd2a8704f3765c1f1b9354de325d344d7517477d3262812e17"
+    },
+    "app-observability": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-cloud/app-observability/SKILL.md",
+      "computedHash": "9b8836e782069ce202a879e2b4e9268067586594e1980c7af6064e8b35ca6154"
+    },
+    "app-sdk-concepts": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-app-sdk/app-sdk-concepts/SKILL.md",
+      "computedHash": "756261d2d63f01b8bdfd9edf98e7ed3dfcf9d16332dc93363e6a6aca86076ad7"
+    },
+    "assistant-mcp": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-cloud/assistant-mcp/SKILL.md",
+      "computedHash": "6cc90c783af2e6385aee47fcbea897c8c0fd40f18dd943d8c9ad570bd5890114"
+    },
+    "beyla": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-core/beyla/SKILL.md",
+      "computedHash": "7fbbfa7d99c32efab65c1decdf26971753a3107cdb2550faf67ff20f3c0646f3"
+    },
+    "cloud-integrations": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-cloud/cloud-integrations/SKILL.md",
+      "computedHash": "9b93df5eb3f01eaed6bbcd327b6fbb9a4abc7b58e35ce0b75059cd3f0d002a49"
+    },
+    "cost-management": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-cloud/cost-management/SKILL.md",
+      "computedHash": "e4b57bdced698db51c7b59c92162986c5c7ffbca90b8c06c988b040cce88a401"
+    },
+    "cue-kind-definition": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-app-sdk/cue-kind-definition/SKILL.md",
+      "computedHash": "50c2f096c6f02f3dbbaf5de23ed74c59da4cf4edb368130a633f17075734d9e8"
+    },
+    "dashboarding": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-core/dashboarding/SKILL.md",
+      "computedHash": "d8b1a6b7b8e7796fc8fc0eacda974a6c6c61594d848e5b3f30df837112ead839"
+    },
+    "database-observability": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-cloud/database-observability/SKILL.md",
+      "computedHash": "471f5cb43d00f9bca58deca4308e55ee4449d25e08d8fd98fd63738ce512b685"
+    },
+    "dpm-finder": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-cloud/dpm-finder/SKILL.md",
+      "computedHash": "88c3d6b7f6e5bc538ea1413ee7352ea2cd552b321ff28e175b55d0fc8258b845"
+    },
+    "fleet-management": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-cloud/fleet-management/SKILL.md",
+      "computedHash": "80ceedacc0731d2363f714d6f16eec21a7b13365d1915e1731ec872631f3ff0d"
+    },
+    "grafana-oss": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-core/grafana-oss/SKILL.md",
+      "computedHash": "5c8eea18b8d034bbee78badf8524433106563d124489d06b1ff577df6deacf07"
+    },
+    "grafana-scenes": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-plugins/grafana-scenes/SKILL.md",
+      "computedHash": "7361bd9128b273471b15f9ce9d08810addb4d49902183482af451346b34a6b8a"
+    },
+    "infrastructure": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-cloud/infrastructure/SKILL.md",
+      "computedHash": "b15a41e479c24d7e1544b2252fb16964863ec9a7a3366021448a15de05dbf404"
+    },
+    "loki-label-analyzer": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-cloud/loki-label-analyzer/SKILL.md",
+      "computedHash": "527dfcf8003db031bb4811234a232bd228fdf9363da3848a8c419b5068f4b255"
+    },
+    "ml-ai": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-cloud/ml-ai/SKILL.md",
+      "computedHash": "12089d56f79196d54a9914e97466dfc28392fb1c59d8f220b3b33bba0ff0d0d0"
+    },
+    "oncall-irm": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-cloud/oncall-irm/SKILL.md",
+      "computedHash": "45709d46c94d9849f013a086c9815383ac537f68d2ccbef2b787f7b75cf7d2c6"
+    },
+    "opentelemetry": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-core/opentelemetry/SKILL.md",
+      "computedHash": "7726c7e8b48f15a846f22bf1c8af710095c033cf3f8f5440c2284321ec0fc205"
+    },
+    "plugin-bundle-size": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-plugins/plugin-bundle-size/SKILL.md",
+      "computedHash": "e0bf7201dd579c4beac88ec484837a65b4dbfab0d086403c4e4f2df0ffd8fd7a"
+    },
+    "private-connectivity": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-cloud/private-connectivity/SKILL.md",
+      "computedHash": "01d02fac79046d8ba3c892a021b72125d2bf143950f1ee00d56b7e531bdc44e1"
+    },
+    "promql": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-core/promql/SKILL.md",
+      "computedHash": "81d1df0ad4d81f51ef9ac71e4e63e9a67a8423a7cd4fbb73efee25a7a22cb8ba"
+    },
+    "react-19-plugin-migration": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-plugins/react-19-plugin-migration/SKILL.md",
+      "computedHash": "501387cba360e3e203970199cefc3bf29c31dd2925d439046f1e8b1d4f9b17cb"
+    },
+    "reconciler-logic": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-app-sdk/reconciler-logic/SKILL.md",
+      "computedHash": "d1fc037a06e0b528639a47d4021475d6388269efd33801213b41459dc4ee1225"
+    },
+    "send-data": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-cloud/send-data/SKILL.md",
+      "computedHash": "1c21fb527df911ec6fc663ec3ab751eca7177f09b7ba841e6a43f3b4d19a48c9"
+    },
+    "testing": {
+      "source": "grafana/skills",
+      "sourceType": "github",
+      "skillPath": "skills/grafana-cloud/testing/SKILL.md",
+      "computedHash": "2590c75ca08ee1ddadcafa4610364350dfff64eda8e14ac5fd9731f2ed79bdde"
+    }
+  }
+}

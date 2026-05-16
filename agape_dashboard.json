@@ -1,0 +1,595 @@
+{
+  "title": "Agape Jeans - Dashboard Comercial",
+  "uid": "agape-jeans-dashboard",
+  "tags": ["agape", "ventas", "chaco"],
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "refresh": "5m",
+  "timezone": "America/Argentina/Resistencia",
+  "schemaVersion": 41,
+  "templating": {
+    "list": [
+      {
+        "name": "descripcion",
+        "label": "Descripcion",
+        "type": "query",
+        "datasource": {
+          "type": "mysql",
+          "uid": "ff4pmu9u6s3r4b"
+        },
+        "query": "SELECT nombre FROM descripciones",
+        "refresh": 1,
+        "includeAll": true,
+        "multi": true,
+        "sort": 1
+      },
+      {
+        "name": "marca",
+        "label": "Marca",
+        "type": "query",
+        "datasource": {
+          "type": "mysql",
+          "uid": "ff4pmu9u6s3r4b"
+        },
+        "query": "SELECT nombre FROM marcas",
+        "refresh": 1,
+        "includeAll": true,
+        "multi": true,
+        "sort": 1
+      },
+      {
+        "name": "genero",
+        "label": "Genero",
+        "type": "query",
+        "datasource": {
+          "type": "mysql",
+          "uid": "ff4pmu9u6s3r4b"
+        },
+        "query": "SELECT DISTINCT CASE genero WHEN 1 THEN 'Mujer' WHEN 2 THEN 'Hombre' WHEN 3 THEN 'Unisex' END FROM ventas",
+        "refresh": 1,
+        "includeAll": true,
+        "multi": true,
+        "sort": 1
+      },
+      {
+        "name": "anio",
+        "label": "Anio",
+        "type": "query",
+        "datasource": {
+          "type": "mysql",
+          "uid": "ff4pmu9u6s3r4b"
+        },
+        "query": "SELECT DISTINCT YEAR(created_at) FROM ventas ORDER BY YEAR(created_at) DESC",
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false,
+        "sort": 0
+      },
+      {
+        "name": "mes",
+        "label": "Mes",
+        "type": "query",
+        "datasource": {
+          "type": "mysql",
+          "uid": "ff4pmu9u6s3r4b"
+        },
+        "query": "SELECT DISTINCT CASE MONTH(created_at) WHEN 1 THEN 'Enero' WHEN 2 THEN 'Febrero' WHEN 3 THEN 'Marzo' WHEN 4 THEN 'Abril' WHEN 5 THEN 'Mayo' WHEN 6 THEN 'Junio' WHEN 7 THEN 'Julio' WHEN 8 THEN 'Agosto' WHEN 9 THEN 'Septiembre' WHEN 10 THEN 'Octubre' WHEN 11 THEN 'Noviembre' WHEN 12 THEN 'Diciembre' END FROM ventas ORDER BY MONTH(created_at)",
+        "refresh": 1,
+        "includeAll": true,
+        "multi": true,
+        "sort": 0
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Ingresos Diarios",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 0, "w": 8, "h": 8},
+      "datasource": {
+        "type": "mysql",
+        "uid": "ff4pmu9u6s3r4b"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT fecha as time, total as 'Ingresos Diarios' FROM ventas_diarias ORDER BY fecha ASC",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currency",
+          "currency": "ARS",
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 20,
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {"calcs": ["last", "mean"], "displayMode": "list", "placement": "bottom"},
+        "tooltip": {"mode": "multi", "sort": "none"}
+      }
+    },
+    {
+      "id": 2,
+      "title": "Ingresos del Mes",
+      "type": "stat",
+      "gridPos": {"x": 8, "y": 0, "w": 4, "h": 8},
+      "datasource": {
+        "type": "mysql",
+        "uid": "ff4pmu9u6s3r4b"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT SUM(total) as 'Ingresos del Mes' FROM ventas_diarias WHERE MONTH(fecha) = MONTH(NOW()) AND YEAR(fecha) = YEAR(NOW())",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currency",
+          "currency": "ARS",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"value": 0, "color": "red"},
+              {"value": 500000, "color": "yellow"},
+              {"value": 1000000, "color": "green"}
+            ]
+          },
+          "color": {"mode": "thresholds"}
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Ticket Promedio",
+      "type": "stat",
+      "gridPos": {"x": 12, "y": 0, "w": 4, "h": 8},
+      "datasource": {
+        "type": "mysql",
+        "uid": "ff4pmu9u6s3r4b"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT AVG(precio) as 'Ticket Promedio' FROM ventas WHERE $__timeFilter(created_at)",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currency",
+          "currency": "ARS",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"value": 0, "color": "red"},
+              {"value": 10000, "color": "yellow"},
+              {"value": 20000, "color": "green"}
+            ]
+          },
+          "color": {"mode": "thresholds"}
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 4,
+      "title": "Unidades Vendidas Hoy",
+      "type": "stat",
+      "gridPos": {"x": 16, "y": 0, "w": 4, "h": 8},
+      "datasource": {
+        "type": "mysql",
+        "uid": "ff4pmu9u6s3r4b"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT COUNT(*) as 'Unidades Hoy' FROM ventas WHERE DATE(created_at) = CURDATE()",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"value": 0, "color": "red"},
+              {"value": 5, "color": "yellow"},
+              {"value": 10, "color": "green"}
+            ]
+          },
+          "color": {"mode": "thresholds"}
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 5,
+      "title": "Desglose por Metodo de Pago",
+      "type": "piechart",
+      "gridPos": {"x": 20, "y": 0, "w": 4, "h": 8},
+      "datasource": {
+        "type": "mysql",
+        "uid": "ff4pmu9u6s3r4b"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT SUM(contado) as efectivo, SUM(transferencia) as transferencia, SUM(tarjeta) as tarjeta FROM ventas_diarias WHERE $__timeFilter(fecha)",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "hideFrom": {"legend": false, "tooltip": false, "viz": false}
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayLabels": ["percent", "name"],
+        "legend": {"displayMode": "list", "placement": "bottom"},
+        "pieType": "donut",
+        "reduceOptions": {"calcs": ["lastNotNull"], "values": true}
+      }
+    },
+    {
+      "id": 6,
+      "title": "Ventas por Genero",
+      "type": "piechart",
+      "gridPos": {"x": 0, "y": 8, "w": 6, "h": 8},
+      "datasource": {
+        "type": "mysql",
+        "uid": "ff4pmu9u6s3r4b"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT COUNT(*) as cantidad, CASE genero WHEN 1 THEN 'Mujer' WHEN 2 THEN 'Hombre' WHEN 3 THEN 'Unisex' END as genero FROM ventas WHERE $__timeFilter(created_at) GROUP BY genero",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"}
+        },
+        "overrides": []
+      },
+      "options": {
+        "displayLabels": ["percent"],
+        "legend": {"displayMode": "list", "placement": "bottom"},
+        "pieType": "pie",
+        "reduceOptions": {"calcs": ["lastNotNull"], "values": true}
+      }
+    },
+    {
+      "id": 7,
+      "title": "Top 10 Marcas",
+      "type": "barchart",
+      "gridPos": {"x": 6, "y": 8, "w": 9, "h": 8},
+      "datasource": {
+        "type": "mysql",
+        "uid": "ff4pmu9u6s3r4b"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT m.nombre as marca, COUNT(*) as ventas FROM ventas v JOIN marcas m ON v.id_marca = m.id WHERE $__timeFilter(v.created_at) GROUP BY m.nombre ORDER BY ventas DESC LIMIT 10",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "continuous-RdYlGr"},
+          "custom": {
+            "fillOpacity": 80,
+            "gradientMode": "opacity"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always",
+        "xField": "marca",
+        "xTickLabelRotation": 0
+      }
+    },
+    {
+      "id": 8,
+      "title": "Prendas Mas Vendidas",
+      "type": "barchart",
+      "gridPos": {"x": 15, "y": 8, "w": 9, "h": 8},
+      "datasource": {
+        "type": "mysql",
+        "uid": "ff4pmu9u6s3r4b"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT d.nombre as descripcion, COUNT(*) as cantidad FROM ventas v JOIN descripciones d ON v.id_descripcion = d.id WHERE $__timeFilter(v.created_at) GROUP BY d.nombre ORDER BY cantidad DESC LIMIT 10",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"}
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always",
+        "xField": "descripcion",
+        "legend": {"placement": "right", "showLegend": false}
+      }
+    },
+    {
+      "id": 9,
+      "title": "Ventas por Dia de la Semana",
+      "type": "barchart",
+      "gridPos": {"x": 0, "y": 16, "w": 8, "h": 8},
+      "datasource": {
+        "type": "mysql",
+        "uid": "ff4pmu9u6s3r4b"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT DAYNAME(created_at) as dia, COUNT(*) as ventas FROM ventas WHERE $__timeFilter(created_at) GROUP BY DAYNAME(created_at) ORDER BY FIELD(dia, 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday')",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"}
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "showValue": "always",
+        "xField": "dia"
+      }
+    },
+    {
+      "id": 10,
+      "title": "Evolucion Semanal",
+      "type": "timeseries",
+      "gridPos": {"x": 8, "y": 16, "w": 8, "h": 8},
+      "datasource": {
+        "type": "mysql",
+        "uid": "ff4pmu9u6s3r4b"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT DATE(created_at - INTERVAL WEEKDAY(created_at) DAY) as time, COUNT(*) as 'Unidades Vendidas' FROM ventas GROUP BY time ORDER BY time ASC",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {"displayMode": "list", "placement": "bottom"},
+        "tooltip": {"mode": "single"}
+      }
+    },
+    {
+      "id": 11,
+      "title": "Crecimiento Semanal (WoW)",
+      "type": "stat",
+      "gridPos": {"x": 16, "y": 16, "w": 4, "h": 8},
+      "datasource": {
+        "type": "mysql",
+        "uid": "ff4pmu9u6s3r4b"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "WITH VentasSemanales AS (SELECT DATE(created_at - INTERVAL WEEKDAY(created_at) DAY) as time, COUNT(*) as unidades FROM ventas WHERE $__timeFilter(created_at) GROUP BY time) SELECT time, ((unidades - LAG(unidades) OVER (ORDER BY time)) / NULLIF(LAG(unidades) OVER (ORDER BY time), 0)) * 100 as 'Crecimiento %' FROM VentasSemanales ORDER BY time ASC",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"value": -100, "color": "red"},
+              {"value": 0, "color": "yellow"},
+              {"value": 50, "color": "green"}
+            ]
+          },
+          "color": {"mode": "thresholds"}
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "showPercentChange": true,
+        "percentChangeColorMode": "standard",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 12,
+      "title": "Objetivo Semanal",
+      "type": "gauge",
+      "gridPos": {"x": 20, "y": 16, "w": 4, "h": 8},
+      "datasource": {
+        "type": "mysql",
+        "uid": "ff4pmu9u6s3r4b"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT COUNT(*) as 'Unidades' FROM ventas WHERE YEARWEEK(created_at, 1) = YEARWEEK(NOW(), 1)",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "max": 200,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"value": 0, "color": "dark-red"},
+              {"value": 50, "color": "red"},
+              {"value": 100, "color": "yellow"},
+              {"value": 150, "color": "light-green"},
+              {"value": 200, "color": "green"}
+            ]
+          },
+          "color": {"mode": "thresholds"}
+        },
+        "overrides": []
+      },
+      "options": {
+        "minVizHeight": 75,
+        "minVizWidth": 75,
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "values": false},
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "shape": "gauge"
+      }
+    },
+    {
+      "id": 13,
+      "title": "Comparativa Mes Anterior",
+      "type": "stat",
+      "gridPos": {"x": 0, "y": 24, "w": 8, "h": 8},
+      "datasource": {
+        "type": "mysql",
+        "uid": "ff4pmu9u6s3r4b"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT SUM(total) as actual FROM ventas_diarias WHERE MONTH(fecha) = MONTH(NOW()) AND YEAR(fecha) = YEAR(NOW())",
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "rawSql": "SELECT SUM(total) as anterior FROM ventas_diarias WHERE MONTH(fecha) = MONTH(DATE_SUB(NOW(), INTERVAL 1 MONTH)) AND YEAR(fecha) = YEAR(DATE_SUB(NOW(), INTERVAL 1 MONTH))",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"value": -100, "color": "red"},
+              {"value": 0, "color": "yellow"},
+              {"value": 50, "color": "green"}
+            ]
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "showPercentChange": true,
+        "percentChangeColorMode": "standard",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 14,
+      "title": "Ventas por Genero - Filtrado",
+      "type": "barchart",
+      "gridPos": {"x": 8, "y": 24, "w": 8, "h": 8},
+      "datasource": {
+        "type": "mysql",
+        "uid": "ff4pmu9u6s3r4b"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "rawSql": "SELECT COUNT(*) as cantidad, CASE genero WHEN 1 THEN 'Mujer' WHEN 2 THEN 'Hombre' WHEN 3 THEN 'Unisex' END as genero FROM ventas WHERE YEAR(created_at) = $anio GROUP BY genero",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"}
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "vertical",
+        "showValue": "always",
+        "xField": "genero"
+      }
+    }
+  ],
+  "links": [],
+  "liveNow": false,
+  "preload": false
+}
