@@ -1,61 +1,165 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Agape Jeans
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Panel de administración y seguimiento de ventas para un local de indumentaria (jeans y ropa) ubicado en **Roque Sáenz Peña, Chaco, Argentina**.
 
-## About Laravel
+La aplicación permite registrar las ventas y compras del local, clasificar la mercadería por marca, descripción y género, conocer el medio de pago utilizado y consolidar automáticamente las ventas diarias y semanales. Los datos se pueden visualizar también en un dashboard externo de Grafana.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Funcionalidades
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Registro de ventas**: cada venta guarda descripción de la prenda, marca, género (mujer/hombre/unisex), precio y medio de pago (contado, transferencia/débito, o tarjeta Tuya/Naranja/Nave).
+- **Registro de compras**: compras de mercadería por marca con su monto.
+- **Catálogo de marcas y descripciones**: alta, edición y baja de marcas (ej: This Week, OAssian) y tipos de prenda (ej: remera, buzo).
+- **Consolidación diaria**: un comando programado resume las ventas del día separadas por medio de pago.
+- **Widgets de resumen**: el listado de ventas muestra indicadores de las ventas de hoy (total, por medio de pago y por género), y el listado de ventas diarias muestra los totales de la semana.
+- **Usuarios del panel**: administración de los usuarios que acceden al panel.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Cómo funciona
 
-## Learning Laravel
+### Panel de administración
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+La interfaz principal es un panel de administración construido con **Backpack CRUD** (tema Tabler), accesible en la ruta `/admin`. Todos los controladores usan el middleware `CheckIfAdmin`, por lo que solo los usuarios autenticados pueden operar.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+| Ruta            | Recurso                    | Modelo        |
+|-----------------|----------------------------|---------------|
+| `/admin/venta`  | Ventas                     | `Venta`       |
+| `/admin/compra` | Compras                    | `Compra`      |
+| `/admin/marca`  | Marcas                     | `Marca`       |
+| `/admin/descripcion` | Descripciones          | `Descripcion` |
+| `/admin/venta-diaria` | Ventas diarias         | `VentaDiaria` |
+| `/admin/user`   | Usuarios                   | `User`        |
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+El panel ofrece operaciones completas de **listar, crear, editar, ver y eliminar** (CRUD) sobre cada recurso. Las ventas y las ventas diarias incluyen **widgets de resumen** que se calculan al cargar el listado.
 
-## Laravel Sponsors
+### Consolidación de ventas diarias
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+El comando `app:calcular-venta-diaria` agrupa las ventas de una fecha por medio de pago y guarda el resultado en la tabla `ventas_diarias`:
 
-### Premium Partners
+- `contado` → ventas con medio de pago `1`
+- `transferencia` → ventas con medio de pago `2`
+- `tarjeta` → ventas con medio de pago `> 2` (Tuya, Naranja, Nave)
+- `total` → suma de todas las ventas del día
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Está **programado para ejecutarse todos los días a las 21:00** (ver `routes/console.php`). También se puede ejecutar manualmente:
 
-## Contributing
+```bash
+# Para hoy
+php artisan app:calcular-venta-diaria
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# Para una fecha puntual
+php artisan app:calcular-venta-diaria 2026-01-15
+```
 
-## Code of Conduct
+### Datos climáticos
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+El comando `app:importar-clima` importa datos históricos del clima (temperatura máxima, mínima, media y precipitaciones) para Roque Sáenz Peña desde la **API de archivo de Open-Meteo**, y los guarda en la tabla `weather_data`. Estos datos se usan para análisis (ej: relación clima/ventas) en el dashboard.
 
-## Security Vulnerabilities
+```bash
+# Últimos 6 meses
+php artisan app:importar-clima
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# Rango de fechas específico
+php artisan app:importar-clima --inicio=2025-01-01 --fin=2025-06-30
+```
 
-## License
+### Dashboard de Grafana
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+El archivo `agape_dashboard.json` es un dashboard de Grafana (título: *Agape Jeans - Dashboard Comercial*) que se puede importar desde la UI de Grafana. Se conecta directamente a la base de datos MySQL a través de un datasource de Grafana y consulta las tablas `ventas`, `marcas`, `descripciones` y `weather_data`. Incluye variables para filtrar por descripción, marca, género y año.
+
+## Stack tecnológico
+
+- **Backend**: Laravel 12 (PHP 8.2+)
+- **Panel de administración**: Backpack CRUD 6.8 con tema Tabler
+- **Frontend**: Tailwind CSS 4 + Vite
+- **Base de datos**: MySQL (producción), SQLite (desarrollo/tesing)
+- **Visualización**: Grafana (dashboard incluido)
+
+## Instalación
+
+Requisitos: PHP 8.2+, Composer, Node.js.
+
+```bash
+# Clonar el repositorio
+git clone https://github.com/tu-usuario/agape.git
+cd agape
+
+# Instalar dependencias de PHP y JS
+composer install
+npm install
+
+# Copiar y configurar el entorno
+cp .env.example .env
+php artisan key:generate
+```
+
+Configurá la base de datos en `.env`. La aplicación se desarrolló pensando en MySQL para producción:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=agape_jeans
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+> **Nota**: las tablas de negocio (`marcas`, `descripciones`, `ventas`, `ventas_diarias`, `compras`) no cuentan con migraciones; se crearon directamente en la base de datos. Su estructura está reflejada en los modelos y controladores. Las migraciones existentes solo cubren usuarios, caché, colas y `weather_data`.
+
+```bash
+# Ejecutar migraciones (usuarios, caché, colas, clima)
+php artisan migrate
+
+# Compilar assets
+npm run build          # producción
+npm run dev            # desarrollo (Vite)
+
+# Levantar el servidor
+php artisan serve
+```
+
+El panel queda disponible en `http://localhost:8000/admin`. El primer usuario administrador debe crearse mediante el registro de Backpack (`/admin/register`).
+
+### Desarrollo
+
+El proyecto incluye un script que levanta todos los servicios necesarios en simultáneo (servidor PHP, cola de trabajos, logs y Vite):
+
+```bash
+composer run dev
+```
+
+## Testing
+
+Los tests usan SQLite en memoria (ver `phpunit.xml`):
+
+```bash
+composer test
+# o
+php artisan test
+```
+
+## Formato de código
+
+El proyecto usa **Laravel Pint** para el estilo de código:
+
+```bash
+./vendor/bin/pint
+```
+
+## Estructura del proyecto
+
+```
+app/
+├── Console/Commands/
+│   ├── CalcularVentaDiaria.php   # Consolida ventas del día
+│   └── ImportarClima.php         # Importa clima de Open-Meteo
+├── Http/Controllers/Admin/       # Controladores CRUD de Backpack
+└── Models/                       # Modelos Eloquent
+routes/
+├── web.php                       # Ruta pública (página de bienvenida)
+├── console.php                   # Tareas programadas (venta diaria a las 21:00)
+└── backpack/custom.php           # Rutas CRUD del panel
+agape_dashboard.json              # Dashboard de Grafana importable
+```
+
+## Licencia
+
+Proyecto de código abierto bajo la [licencia MIT](https://opensource.org/licenses/MIT).
